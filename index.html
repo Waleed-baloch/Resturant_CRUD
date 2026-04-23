@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title>Restaurant CRUD</title>
+</head>
+<body>
+
+<h1>Menu</h1>
+
+<input id="name" placeholder="Food Name">
+<input id="price" placeholder="Price">
+<input id="category" placeholder="Category">
+<button onclick="addItem()">Add</button>
+
+<ul id="menuList"></ul>
+
+<script>
+const API = "http://localhost:5000/menu";
+
+async function fetchMenu() {
+  const res = await fetch(API);
+  const data = await res.json();
+
+  const list = document.getElementById("menuList");
+  list.innerHTML = "";
+
+  data.forEach(item => {
+    list.innerHTML += `
+      <li>
+        ${item.name} - ${item.price}
+        <button onclick="deleteItem(${item.id})">Delete</button>
+      </li>
+    `;
+  });
+}
+
+async function addItem() {
+  const name = document.getElementById("name").value;
+  const price = document.getElementById("price").value;
+  const category = document.getElementById("category").value;
+
+  await fetch(API, {
+    method: "POST",
+    headers: {"Content-Type": "application/json"},
+    body: JSON.stringify({ name, price, category })
+  });
+
+  fetchMenu();
+}
+
+async function deleteItem(id) {
+  await fetch(`${API}/${id}`, { method: "DELETE" });
+  fetchMenu();
+}
+
+fetchMenu();
+</script>
+
+</body>
+</html>
